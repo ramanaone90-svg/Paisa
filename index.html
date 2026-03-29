@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Paisa Register">
+<link rel="manifest" href="manifest.json">
+<title>Paisa Register</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #6b6760;
+    --accent: #c8f05a;
+    --accent-dim: rgba(200,240,90,0.12);
+    --red: #ff5c5c;
+    --red-dim: rgba(255,92,92,0.12);
+    --amber: #ffb547;
+    --amber-dim: rgba(255,181,71,0.12);
+    --mono: 'DM Mono', monospace;
+    --head: 'Syne', sans-serif;
+    --radius: 14px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .app-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .app-logo { font-family: var(--head); font-size: 18px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+  .app-logo span { color: var(--text); }
+  .header-date { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+  /* BALANCE HERO */
+  .balance-hero {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .balance-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .balance-amount { font-family: var(--head); font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 16px; transition: color 0.3s; }
+  .balance-amount.safe { color: var(--accent); }
+  .balance-amount.warn { color: var(--amber); }
+  .balance-amount.danger { color: var(--red); }
+
+  .balance-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 11px; font-family: var(--mono);
+    padding: 5px 12px; border-radius: 99px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+  }
+  .pill.green { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .pill.red { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+  .pill.amber { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+
+  /* PROGRESS BAR */
+  .progress-section { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .progress-meta { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .progress-meta span { font-size: 11px; color: var(--muted); }
+  .progress-track { height: 4px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease, background 0.3s; }
+
+  /* TABS */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .tab {
+    flex: 1; padding: 14px; font-size: 12px; font-family: var(--mono);
+    color: var(--muted); text-align: center; cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ADD ENTRY */
+  .add-section { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .input-stack { display: flex; flex-direction: column; gap: 10px; }
+
+  .field-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border2); border-radius: var(--radius);
+    color: var(--text); font-family: var(--mono); font-size: 14px;
+    padding: 12px 14px; outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  .input-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  select option { background: #1e1e1e; color: #f0ede8; }
+
+  .add-btn {
+    width: 100%; padding: 14px;
+    background: var(--accent); color: #0a0a0a;
+    font-family: var(--head); font-size: 15px; font-weight: 600;
+    border: none; border-radius: var(--radius);
+    cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .add-btn:active { transform: scale(0.98); opacity: 0.88; }
+
+  /* DAY SELECTOR */
+  .day-scroll { padding: 12px 20px; overflow-x: auto; display: flex; gap: 8px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .day-scroll::-webkit-scrollbar { display: none; }
+  .day-chip {
+    flex-shrink: 0; padding: 7px 14px; border-radius: 99px;
+    font-size: 12px; font-family: var(--mono);
+    border: 1px solid var(--border2); color: var(--muted);
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .day-chip.active { background: var(--accent); border-color: var(--accent); color: #0a0a0a; font-weight: 500; }
+  .day-chip.has-data { border-color: var(--border2); color: var(--text); }
+
+  /* LEDGER */
+  .ledger-section { padding: 0 20px 20px; }
+  .ledger-day-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 0 10px; }
+  .ledger-day-title { font-family: var(--head); font-size: 16px; font-weight: 600; }
+  .day-total { font-size: 12px; color: var(--muted); }
+
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px 14px;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+  .entry-cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .entry-body { flex: 1; min-width: 0; }
+  .entry-desc { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entry-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .entry-amount { font-family: var(--head); font-size: 15px; font-weight: 600; color: var(--red); flex-shrink: 0; }
+  .del-btn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 6px; border-radius: 8px; flex-shrink: 0; }
+  .del-btn:active { background: var(--red-dim); color: var(--red); }
+
+  .empty-ledger { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
+  .empty-ledger .big { font-family: var(--head); font-size: 32px; color: var(--surface2); margin-bottom: 8px; }
+
+  /* STATS VIEW */
+  .stats-section { padding: 20px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .stat-card-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .stat-card-val { font-family: var(--head); font-size: 24px; font-weight: 800; }
+  .stat-card-val.green { color: var(--accent); }
+  .stat-card-val.red { color: var(--red); }
+  .stat-card-val.amber { color: var(--amber); }
+
+  .cat-breakdown { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .cat-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+  .cat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .cat-row:last-child { margin-bottom: 0; }
+  .cat-row-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .cat-row-name { font-size: 13px; flex: 1; }
+  .cat-row-bar-wrap { flex: 2; height: 4px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .cat-row-bar { height: 100%; border-radius: 99px; }
+  .cat-row-amt { font-size: 12px; font-family: var(--head); font-weight: 600; color: var(--muted); min-width: 44px; text-align: right; }
+
+  /* AI VIEW */
+  .ai-section { padding: 20px; }
+  .ai-header { margin-bottom: 16px; }
+  .ai-header-title { font-family: var(--head); font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .ai-header-sub { font-size: 12px; color: var(--muted); }
+
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .ai-chip {
+    padding: 8px 14px; border-radius: 99px; font-size: 12px;
+    border: 1px solid var(--border2); color: var(--text);
+    cursor: pointer; transition: all 0.15s; background: var(--surface);
+  }
+  .ai-chip:active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  .ai-input-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .ai-input-row input { flex: 1; }
+  .ai-send-btn {
+    padding: 12px 16px; background: var(--accent); color: #0a0a0a;
+    border: none; border-radius: var(--radius); font-family: var(--head);
+    font-weight: 600; font-size: 13px; cursor: pointer; flex-shrink: 0;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .ai-send-btn:active { transform: scale(0.97); }
+  .ai-send-btn:disabled { opacity: 0.4; }
+
+  .ai-messages { display: flex; flex-direction: column; gap: 12px; }
+  .ai-bubble {
+    padding: 13px 15px; border-radius: var(--radius);
+    font-size: 13px; line-height: 1.65;
+    animation: slideIn 0.2s ease;
+  }
+  .ai-bubble.user { background: var(--accent-dim); border: 1px solid var(--accent); color: var(--text); align-self: flex-end; max-width: 85%; }
+  .ai-bubble.ai { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .ai-bubble.loading { color: var(--muted); }
+  .ai-bubble .ai-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+
+  .dot-loader { display: inline-flex; gap: 4px; }
+  .dot-loader span { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+  .dot-loader span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-loader span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 50;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 12px 4px; cursor: pointer; transition: color 0.15s;
+    color: var(--muted); font-size: 10px; gap: 4px;
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+
+  .page-pad { padding-bottom: calc(70px + var(--safe-bottom)); }
+
+  /* INSTALL BANNER */
+  #install-banner {
+    display: none; position: fixed; bottom: calc(70px + var(--safe-bottom) + 8px);
+    left: 12px; right: 12px; z-index: 100;
+    background: var(--surface); border: 1px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    animation: slideIn 0.3s ease;
+  }
+  #install-banner.hidden { display: none !important; }
+  .install-text { flex: 1; font-size: 12px; line-height: 1.5; }
+  .install-text strong { color: var(--accent); font-family: var(--head); }
+  .install-btn {
+    padding: 8px 14px; background: var(--accent); color: #0a0a0a;
+    border: none; border-radius: 8px; font-family: var(--head);
+    font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  }
+  .close-banner { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; flex-shrink: 0; }
+
+  .cat-colors { --ration:#c8f05a; --vegetables:#5af0c8; --gas:#f0c85a; --hygiene:#c85af0; --emergency:#f05a5a; --other:#8a8a8a; }
+</style>
+</head>
+<body class="cat-colors">
+
+<div class="app-header">
+  <div class="app-logo">paisa<span>.</span></div>
+  <div class="header-date" id="header-date"></div>
+</div>
+
+<div id="view-home" class="view active page-pad">
+  <div class="balance-hero">
+    <div class="balance-label">Remaining balance</div>
+    <div class="balance-amount safe" id="balance-display">₹1,000</div>
+    <div class="balance-pills">
+      <span class="pill" id="pill-spent">₹0 spent</span>
+      <span class="pill green" id="pill-saved">₹150 target</span>
+      <span class="pill" id="pill-day">Day 1</span>
+      <span class="pill" id="pill-status">Zero spend day</span>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-meta">
+      <span id="prog-text">0% of budget used</span>
+      <span id="prog-days-text">30 days left</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-bar" style="width:0%;background:var(--accent);"></div>
+    </div>
+  </div>
+
+  <div class="add-section">
+    <div class="input-stack">
+      <div>
+        <div class="field-label">What did you buy?</div>
+        <input type="text" id="desc" placeholder="e.g. Aloo from mandi" />
+      </div>
+      <div class="input-row2">
+        <div>
+          <div class="field-label">Amount (₹)</div>
+          <input type="number" id="amt" placeholder="0" min="1" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <div class="field-label">Category</div>
+          <select id="cat">
+            <option value="Ration">Ration</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Gas">Gas</option>
+            <option value="Hygiene">Hygiene</option>
+            <option value="Emergency">Emergency</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addEntry()">+ Add entry</button>
+    </div>
+  </div>
+
+  <div class="day-scroll" id="day-nav"></div>
+
+  <div class="ledger-section">
+    <div class="ledger-day-header">
+      <div class="ledger-day-title" id="ledger-day-title">Today</div>
+      <div class="day-total" id="ledger-day-total">₹0 spent</div>
+    </div>
+    <div id="ledger-body"></div>
+  </div>
+</div>
+
+<div id="view-stats" class="view page-pad">
+  <div class="stats-section">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="cat-breakdown" id="cat-breakdown"></div>
+  </div>
+</div>
+
+<div id="view-ai" class="view page-pad">
+  <div class="ai-section">
+    <div class="ai-header">
+      <div class="ai-header-title">AI Advisor</div>
+      <div class="ai-header-sub">Ask anything about your spending</div>
+    </div>
+    <div class="ai-chips">
+      <div class="ai-chip" onclick="askQuick('How is my spending looking this month?')">How am I doing?</div>
+      <div class="ai-chip" onclick="askQuick('What am I spending too much on?')">Where am I overspending?</div>
+      <div class="ai-chip" onclick="askQuick('Will I reach my ₹150 savings target?')">Will I save ₹150?</div>
+      <div class="ai-chip" onclick="askQuick('Give me tips to spend less this week')">Tips to save more</div>
+      <div class="ai-chip" onclick="askQuick('What should I buy from mandi this week?')">Mandi shopping list</div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" id="ai-input" placeholder="Ask me anything..." />
+      <button class="ai-send-btn" id="ai-send" onclick="sendAI()">Ask</button>
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-bubble ai">
+        <div class="ai-label">Paisa AI</div>
+        Namaste! I'm your spending advisor. I can see all your entries and help you stay on track with your ₹1,000 budget. Ask me anything — in Hindi or English.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="install-banner" class="hidden">
+  <div class="install-text"><strong>Install Paisa app</strong><br>Add to home screen for offline access</div>
+  <button class="install-btn" id="install-btn">Install</button>
+  <button class="close-banner" onclick="document.getElementById('install-banner').classList.add('hidden')">×</button>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchTab('home', this)">
+    <div class="nav-icon">◈</div>
+    <div>Register</div>
+  </div>
+  <div class="nav-item" onclick="switchTab('stats', this)">
+    <div class="nav-icon">◉</div>
+    <div>Stats</div>
+  </div>
+  <div class="nav-item" onclick="switchTab('ai', this)">
+    <div class="nav-icon">◎</div>
+    <div>AI</div>
+  </div>
+</div>
+
+<script>
+const BUDGET = 1000;
+const DAILY_LIMIT = 28;
+const CAT_COLORS = { Ration:'#c8f05a', Vegetables:'#5af0c8', Gas:'#f0c85a', Hygiene:'#c85af0', Emergency:'#f05a5a', Other:'#8a8a8a' };
+
+function getData() { try { return JSON.parse(localStorage.getItem('paisaData') || '{}'); } catch { return {}; } }
+function saveData(d) { localStorage.setItem('paisaData', JSON.stringify(d)); }
+function getStart() { let s = localStorage.getItem('paisaStart'); if (!s) { s = new Date().toDateString(); localStorage.setItem('paisaStart', s); } return new Date(s); }
+function currentDay() { return Math.max(1, Math.floor((new Date() - getStart()) / 86400000) + 1); }
+function dayKey(d) { return 'day_' + d; }
+function totalSpent(data) { return Object.values(data).flat().reduce((s,e)=>s+e.amt,0); }
+function daySpent(data, d) { return (data[dayKey(d)]||[]).reduce((s,e)=>s+e.amt,0); }
+
+let activeDay = currentDay();
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  el.classList.add('active');
+  if (tab==='stats') renderStats();
+}
+
+function addEntry() {
+  const desc = document.getElementById('desc').value.trim();
+  const amt = parseInt(document.getElementById('amt').value);
+  const cat = document.getElementById('cat').value;
+  if (!desc || !amt || amt <= 0) { document.getElementById('desc').focus(); return; }
+  const data = getData();
+  const key = dayKey(activeDay);
+  if (!data[key]) data[key] = [];
+  data[key].push({ desc, amt, cat, time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) });
+  saveData(data);
+  document.getElementById('desc').value = '';
+  document.getElementById('amt').value = '';
+  document.getElementById('desc').focus();
+  render();
+}
+
+function deleteEntry(day, idx) {
+  const data = getData();
+  const key = dayKey(day);
+  if (data[key]) { data[key].splice(idx,1); if(!data[key].length) delete data[key]; }
+  saveData(data);
+  render();
+}
+
+function render() {
+  const data = getData();
+  const spent = totalSpent(data);
+  const remaining = BUDGET - spent;
+  const pct = Math.round((spent/BUDGET)*100);
+  const curDay = currentDay();
+  const ds = daySpent(data, activeDay);
+
+  // header date
+  document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+
+  // balance
+  const bal = document.getElementById('balance-display');
+  bal.textContent = '₹' + remaining;
+  bal.className = 'balance-amount ' + (remaining < 200 ? 'danger' : remaining < 400 ? 'warn' : 'safe');
+
+  document.getElementById('pill-spent').textContent = '₹' + spent + ' spent';
+  document.getElementById('pill-day').textContent = 'Day ' + curDay;
+
+  const statusEl = document.getElementById('pill-status');
+  if (ds === 0) { statusEl.textContent = 'Zero spend day'; statusEl.className = 'pill green'; }
+  else if (ds <= DAILY_LIMIT) { statusEl.textContent = '₹' + ds + ' today'; statusEl.className = 'pill amber'; }
+  else { statusEl.textContent = '₹' + (ds-DAILY_LIMIT) + ' over!'; statusEl.className = 'pill red'; }
+
+  // progress
+  const bar = document.getElementById('prog-bar');
+  bar.style.width = Math.min(pct,100) + '%';
+  bar.style.background = pct>85?'var(--red)':pct>60?'var(--amber)':'var(--accent)';
+  document.getElementById('prog-text').textContent = pct + '% of budget used';
+  document.getElementById('prog-days-text').textContent = (30-curDay+1) + ' days left';
+
+  // day nav
+  const nav = document.getElementById('day-nav');
+  nav.innerHTML = '';
+  const maxD = Math.min(Math.max(curDay,activeDay), 30);
+  for (let d=1; d<=maxD; d++) {
+    const chip = document.createElement('div');
+    chip.className = 'day-chip' + (d===activeDay?' active':'') + (data[dayKey(d)]&&d!==activeDay?' has-data':'');
+    chip.textContent = 'Day '+d;
+    chip.onclick = (function(dd){ return function(){ activeDay=dd; render(); }; })(d);
+    nav.appendChild(chip);
+  }
+
+  // ledger
+  document.getElementById('ledger-day-title').textContent = activeDay===curDay ? 'Today — Day '+activeDay : 'Day '+activeDay;
+  document.getElementById('ledger-day-total').textContent = '₹'+ds+' spent';
+
+  const body = document.getElementById('ledger-body');
+  const entries = data[dayKey(activeDay)] || [];
+  if (!entries.length) {
+    body.innerHTML = '<div class="empty-ledger"><div class="big">0</div>No entries — zero spend day!</div>';
+  } else {
+    body.innerHTML = entries.map((e,i) => `
+      <div class="entry-card">
+        <div class="entry-cat-dot" style="background:${CAT_COLORS[e.cat]||'#8a8a8a'}"></div>
+        <div class="entry-body">
+          <div class="entry-desc">${e.desc}</div>
+          <div class="entry-meta">${e.cat} · ${e.time||''}</div>
+        </div>
+        <div class="entry-amount">−₹${e.amt}</div>
+        <button class="del-btn" onclick="deleteEntry(${activeDay},${i})">×</button>
+      </div>
+    `).join('');
+  }
+}
+
+function renderStats() {
+  const data = getData();
+  const spent = totalSpent(data);
+  const remaining = BUDGET - spent;
+  const curDay = currentDay();
+
+  let zeroDays = 0, trackedDays = 0;
+  for (let d=1; d<=curDay; d++) {
+    trackedDays++;
+    if (!data[dayKey(d)] || daySpent(data,d)===0) zeroDays++;
+  }
+
+  const catTotals = {};
+  Object.values(data).flat().forEach(e => { catTotals[e.cat] = (catTotals[e.cat]||0) + e.amt; });
+  const maxCat = Math.max(...Object.values(catTotals), 1);
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-card-label">Total spent</div><div class="stat-card-val red">₹${spent}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Remaining</div><div class="stat-card-val ${remaining<200?'red':remaining<400?'amber':'green'}">₹${remaining}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Zero spend days</div><div class="stat-card-val green">${zeroDays}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Avg per day</div><div class="stat-card-val ${Math.round(spent/Math.max(trackedDays,1))>DAILY_LIMIT?'red':'amber'}">₹${Math.round(spent/Math.max(trackedDays,1))}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Projected savings</div><div class="stat-card-val green">₹${Math.max(0,remaining)}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Days remaining</div><div class="stat-card-val">${30-curDay+1}</div></div>
+  `;
+
+  const catRows = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>`
+    <div class="cat-row">
+      <div class="cat-row-dot" style="background:${CAT_COLORS[cat]||'#8a8a8a'}"></div>
+      <div class="cat-row-name">${cat}</div>
+      <div class="cat-row-bar-wrap"><div class="cat-row-bar" style="width:${Math.round((amt/maxCat)*100)}%;background:${CAT_COLORS[cat]||'#8a8a8a'}"></div></div>
+      <div class="cat-row-amt">₹${amt}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('cat-breakdown').innerHTML = `
+    <div class="cat-title">Spending by category</div>
+    ${catRows || '<div style="color:var(--muted);font-size:13px;">No entries yet</div>'}
+  `;
+}
+
+function buildSpendingSummary() {
+  const data = getData();
+  const spent = totalSpent(data);
+  const remaining = BUDGET - spent;
+  const curDay = currentDay();
+  const catTotals = {};
+  Object.values(data).flat().forEach(e => { catTotals[e.cat] = (catTotals[e.cat]||0) + e.amt; });
+  let zeroDays = 0;
+  for (let d=1;d<=curDay;d++) { if(!data[dayKey(d)]||daySpent(data,d)===0) zeroDays++; }
+  const recentEntries = Object.entries(data).slice(-3).flatMap(([,v])=>v).slice(-6).map(e=>`${e.desc} ₹${e.amt} (${e.cat})`).join(', ');
+  return `User budget: ₹${BUDGET}/month. Spent so far: ₹${spent}. Remaining: ₹${remaining}. Current day: ${curDay} of 30. Daily limit: ₹${DAILY_LIMIT}. Zero spend days: ${zeroDays}. Category breakdown: ${JSON.stringify(catTotals)}. Recent entries: ${recentEntries||'none yet'}. Savings target: ₹150.`;
+}
+
+async function sendAI() {
+  const input = document.getElementById('ai-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  askQuick(q);
+}
+
+async function askQuick(q) {
+  const msgs = document.getElementById('ai-messages');
+  document.getElementById('ai-input').value = '';
+
+  msgs.innerHTML += `<div class="ai-bubble user">${q}</div>`;
+  const loader = document.createElement('div');
+  loader.className = 'ai-bubble ai loading';
+  loader.innerHTML = '<div class="ai-label">Paisa AI</div><div class="dot-loader"><span></span><span></span><span></span></div>';
+  msgs.appendChild(loader);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  document.getElementById('ai-send').disabled = true;
+
+  const context = buildSpendingSummary();
+  const systemPrompt = `You are Paisa AI, a sharp and caring budget advisor for a student in Lucknow living on ₹1,000/month. You have full access to the user's spending data. Be direct, warm, and practical. Give specific advice based on the actual numbers. Keep responses concise (3-5 sentences). Use simple English mixed with occasional Hindi words naturally (like "yaar", "ek kaam karo", "bilkul"). Never be preachy. The user's data: ${context}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Something went wrong. Try again.';
+    loader.innerHTML = '<div class="ai-label">Paisa AI</div>' + reply.replace(/\n/g,'<br>');
+    loader.classList.remove('loading');
+  } catch(e) {
+    loader.innerHTML = '<div class="ai-label">Paisa AI</div>Network error. Check your connection and try again.';
+    loader.classList.remove('loading');
+  }
+
+  document.getElementById('ai-send').disabled = false;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+document.getElementById('ai-input').addEventListener('keydown', e => { if(e.key==='Enter') sendAI(); });
+document.getElementById('amt').addEventListener('keydown', e => { if(e.key==='Enter') addEntry(); });
+
+// PWA install prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.remove('hidden');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.add('hidden');
+  }
+});
+
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+</script>
+</body>
+</html>
